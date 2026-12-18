@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fluid Ramp Receipt — is this quote robbing you?</title>
+<style>
+body{background:#000;color:#fff;font-family:Inter,system-ui,sans-serif;margin:0;padding:24px;max-width:760px;margin-inline:auto}
+h1{color:#f7931a;font-size:32px;margin:8px 0} .sub{color:#bbb;line-height:1.5}
+textarea{width:100%;min-height:110px;background:#111;color:#fff;border:1px solid #333;border-radius:12px;padding:14px;font-size:16px;box-sizing:border-box}
+button{background:#f7931a;color:#000;border:0;border-radius:12px;padding:14px 22px;font-size:17px;font-weight:700;cursor:pointer;margin:12px 8px 12px 0}
+.sample{background:#1a1a1a;color:#f7931a;border:1px solid #f7931a;font-weight:600}
+#receipt{background:#0d0d0d;border:1px dashed #f7931a;border-radius:12px;padding:18px;white-space:pre-wrap;line-height:1.6;display:none}
+.pass{color:#3ddc84}.fail{color:#ff5252}.warn{color:#ffc107}
+footer{color:#888;font-size:13px;margin-top:28px;line-height:1.6}
+</style></head><body>
+<h1>🧾 Fluid Ramp Receipt</h1>
+<p class="sub">Paste any swap or ramp quote. We print the truth: true all-in cost, the hidden spread,
+whether it respects the <b>$1 minimum</b> and Fluid's <b>4%-over-P2P law</b> — in plain language.</p>
+<textarea id="q">Pay 17500 NGN, receive 10 USDT, fee 0, P2P rate 1550</textarea>
+<div>
+<button onclick="run()">Print my receipt</button>
+<button class="sample" onclick="sample(0)">Fair quote</button>
+<button class="sample" onclick="sample(1)">Zero-fee trap</button>
+<button class="sample" onclick="sample(2)">Small money shut out</button>
+</div>
+<div id="receipt"></div>
+<footer>Built by Ethuram — music producer and founder of Fluid wallet, Badagry, Lagos.
+Fluid law: $1 minimum globally, all-in at most ~4% over local P2P. A "zero fee" quote can still rob you in the rate.</footer>
+<script src="verdict.js"></script>
+<script>
+const samples=[
+"Pay 16000 NGN, receive 10 USDT, fee 0, P2P rate 1550",
+"Pay 17500 NGN, receive 10 USDT, fee 0, P2P rate 1550",
+"Pay 1000 NGN, receive 0.6 USDT, P2P rate 1550"];
+function sample(i){document.getElementById('q').value=samples[i];run();}
+function run(){
+ const v=RampReceipt.judge(document.getElementById('q').value);
+ const el=document.getElementById('receipt');el.style.display='block';
+ if(v.error){el.innerHTML='<span class="warn">'+v.error+'</span>';return;}
+ const cls=v.ok===true?'pass':v.ok===false?'fail':'warn';
+ el.innerHTML='<b class="'+cls+'">'+v.headline+'</b>\n'+
+  'You pay '+v.input.pay.toLocaleString()+' '+v.input.payCur+' → receive '+v.input.receive.toLocaleString()+' '+v.input.receiveCur+'\n'+
+  (v.allInCostPct!=null?'True all-in cost: <b>'+v.allInCostPct.toFixed(2)+'%</b>\n':'')+
+  v.checks.map(c=>'<span class="'+(c.pass===true?'pass':c.pass===false?'fail':'warn')+'">'+(c.pass===true?'✓':c.pass===false?'✗':'?')+' '+c.name+'</span> — '+c.detail).join('\n');
+}
+run();
+</script></body></html>
